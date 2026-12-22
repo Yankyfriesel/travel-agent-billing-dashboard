@@ -2,7 +2,7 @@
 // from node_modules so the tests need no network.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), PORT = 8123;
+const ROOT = path.join(__dirname, '..'), PORT = +process.env.PORT || 8123;
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 const lib = f => fs.readFileSync(path.join(ROOT, 'node_modules', f));
 
@@ -30,7 +30,7 @@ exports.open = async (o = {}) => {
   const p = await c.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
   p.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  await p.goto(`http://localhost:${PORT}/` + (o.hash || ''));
+  await p.goto(`http://localhost:${PORT}/` + (o.page || '') + (o.hash || ''));
   await p.waitForTimeout(500);
   return { b, c, p, errs };
 };

@@ -201,7 +201,8 @@ CONFIRMATION:
 
   const boot = async data => {
     kept = data && (data.draft || data.dlg) ? data : null;
-    if (!window.claude?.use) { demo(); return; }
+    // demo.html never opens a store, so nobody who has its link can start or reach real books.
+    if (document.documentElement.hasAttribute('data-demo') || !window.claude?.use) { demo(); return; }
     render();
     claude.use('downloads').then(d => { dl = d; S.dl = !!d; if (S.mode !== 'loading' && S.route.startsWith('inv-')) render(); });
     claude.use('sample').then(s => { sample = s; S.ask = !!s; });

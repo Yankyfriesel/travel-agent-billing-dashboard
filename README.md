@@ -18,11 +18,18 @@ Open `index.html` in a browser. There is nothing to build. Opened this way it sh
 
 Saving, downloads and reading a pasted confirmation use the storage and tools of a Claude artifact, so they work only when these files are published as one, with the `db`, `downloads`, `sample` and `ui` capabilities declared. Files the page needs: `index.html`, `app.css` and the nine `.js` files beside them.
 
+## The demo page
+
+`demo.html` is for showing the system to other people. It always opens on the sample bookings, has no button to start real books, and saves nothing. Publish it as a separate artifact, served as `index.html` beside the same `app.css` and `.js` files, with no capabilities declared.
+
+It repeats the shell of `index.html`, so change both together.
+
 ## Files
 
 | File | What it holds |
 |---|---|
 | `index.html`, `app.css` | The page shell and all styling |
+| `demo.html` | The page to share: the same app with sample bookings only |
 | `core.js` | Money rules, dates, totals and routes |
 | `catalog.js` | Products to sell, starting rates, airlines |
 | `views.js` | Every screen, the map and the charts |
@@ -30,7 +37,7 @@ Saving, downloads and reading a pasted confirmation use the storage and tools of
 | `ui.js`, `app.js` | State, saving, forms and actions |
 | `sample.js` | Invented sample bookings |
 | `geo.js`, `icons.js` | Airports, land outline and icons |
-| `tests/` | Money rules, keyboard entry and an end-to-end run |
+| `tests/` | Money rules, keyboard entry, the demo page and an end-to-end run |
 | `tools/make-geo.py` | Rebuilds `geo.js` from the OurAirports download |
 
 Load order matters: the scripts share one scope, in the order `index.html` lists them.
