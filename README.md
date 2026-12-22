@@ -1,1 +1,54 @@
-# travel-agent-billing-dashboard
+# Travel agency billing
+
+A billing system for a travel agency. It keeps clients, trips and flights, records a cost price and a selling price for every item, and shows what the agency earned.
+
+- **Dashboard:** total cost, total selling price, the difference and the profit percentage, by month and by product, with a map of the routes sold
+- **Bookings:** flights, hotels, insurance, transfers and more, with linked cost, selling price, markup and commission
+- **Clients:** contact details, preferences, passport expiry warnings, and import from CSV
+- **Billing:** invoices and quotes as PDFs, client payments, and supplier bills still to pay
+- **What to sell:** 46 products in 9 groups, how each one earns, and what is missing from upcoming trips
+
+Quotes count in no total until they are confirmed. A cancelled booking counts only its cancellation fee. Invoices never show cost prices.
+
+The starting rates in `catalog.js` are approximate US trade figures or placeholders. Replace them with your own supplier rates.
+
+## Running it
+
+Open `index.html` in a browser. There is nothing to build. Opened this way it shows invented sample bookings and saves nothing.
+
+Saving, downloads and reading a pasted confirmation use the storage and tools of a Claude artifact, so they work only when these files are published as one, with the `db`, `downloads`, `sample` and `ui` capabilities declared. Files the page needs: `index.html`, `app.css` and the nine `.js` files beside them.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `index.html`, `app.css` | The page shell and all styling |
+| `core.js` | Money rules, dates, totals and routes |
+| `catalog.js` | Products to sell, starting rates, airlines |
+| `views.js` | Every screen, the map and the charts |
+| `invoice.js` | Invoices, PDF and CSV |
+| `ui.js`, `app.js` | State, saving, forms and actions |
+| `sample.js` | Invented sample bookings |
+| `geo.js`, `icons.js` | Airports, land outline and icons |
+| `tests/` | Money rules, keyboard entry and an end-to-end run |
+| `tools/make-geo.py` | Rebuilds `geo.js` from the OurAirports download |
+
+Load order matters: the scripts share one scope, in the order `index.html` lists them.
+
+## Tests
+
+```
+npm install
+npm install --no-save playwright@1.63.0 && npx playwright install chromium
+npm test
+```
+
+The end-to-end run uses a stand-in for Claude's storage, so it does not check the real one.
+
+## Client data
+
+This repository is public. Real client records live in the published page's own storage, never here. `.gitignore` leaves out CSV, Excel and PDF files so an export cannot be added by accident.
+
+## Credits
+
+Airports: [OurAirports](https://ourairports.com/data/) (public domain). Land outline: [Natural Earth](https://www.naturalearthdata.com/) (public domain). Icons: [Lucide](https://lucide.dev) (`licenses/lucide.txt`). PDFs: [jsPDF](https://github.com/parallax/jsPDF) (MIT). Font: Archivo (OFL).
