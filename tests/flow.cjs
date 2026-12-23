@@ -1,13 +1,4 @@
-const {open,OUT}=require('./lib.cjs');const assert=require('assert');const fs=require('fs');
-const init=()=>{ // stand-in for the page's saved store
-  const K='mockdb',load=()=>JSON.parse(localStorage.getItem(K)||'{}'),subs=[];const keep=d=>localStorage.setItem(K,JSON.stringify(d));
-  const snap=col=>{const d=load(),docs=Object.keys(d).filter(k=>k.startsWith(col+'/')).sort().map(k=>({id:k.split('/')[1],exists:true,data:()=>Object.freeze(d[k])}));return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}};
-  const fire=()=>subs.forEach(([c,f])=>setTimeout(()=>f(snap(c)),5));window.__fire=fire;window.__db=load;window.__put=(k,v)=>{const d=load();d[k]=v;keep(d);fire()};window.__files=[];
-  const db={collection:c=>({onSnapshot:(f)=>{subs.push([c,f]);setTimeout(()=>f(snap(c)),30);return()=>{}}}),doc:p=>({set:async v=>{if(window.__failWrites)throw{code:'invalid_argument'};const d=load();d[p]=JSON.parse(JSON.stringify(v));keep(d);fire()},delete:async()=>{const d=load();delete d[p];keep(d);fire()}})};
-  const sample=async()=>({text:''});sample.json=async p=>{window.__prompt=p;return{title:'Honolulu holiday',client:'Avi <b>Stern</b>',email:'avi@example.com',travellers:2,departOn:'2027-03-02',returnOn:'2027-03-09',items:[{kind:'flight',desc:'Return flights',supplier:'United',conf:'AB12CD',qty:2,cost:410.5,segs:[{al:'UA',no:'363',fr:'EWR',to:'HNL',dep:'2027-03-02T09:00',arr:'2027-03-02T14:30',cls:'Economy'},{al:'UA',no:'362',fr:'HNL',to:'EWR',dep:'2027-03-09T18:00',arr:'2027-03-10T09:10',cls:'Economy'}]},{kind:'nonsense',desc:'Lei greeting',cost:30}]}};
-  let hotState=JSON.parse(sessionStorage.getItem('hot')||'{}');
-  window.claude={use:async n=>({db,sample,downloads:{save:async f=>{window.__files.push({n:f.filename,size:f.data.size||f.data.length,head:typeof f.data==='string'?f.data.slice(0,400):await f.data.slice(0,8).text(),b64:typeof f.data==='string'?null:await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f.data)})})}}}[n]||null),hot:{data:hotState,ready:f=>f(hotState),snapshot:f=>{window.__snap=f}}};
-};
+const {open,OUT,store:init}=require('./lib.cjs');const assert=require('assert');const fs=require('fs');
 (async()=>{
  const {b,p,errs}=await open({init,w:1280,h:950});const db=()=>p.evaluate(()=>window.__db());const txt=s=>p.locator(s).innerText();const w=(n=120)=>p.waitForTimeout(n);
  await w(300);assert((await txt('#note')).includes('sample bookings'));assert.deepEqual(await db(),{});console.log('sample shown, nothing saved');
