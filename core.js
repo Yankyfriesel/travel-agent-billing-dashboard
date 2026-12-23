@@ -116,11 +116,11 @@ function periodRange(p, basis, custom = {}, t = today()) {
   else if (p === 'custom' && (custom.a || custom.b)) {
     a = custom.a || '0000-01-01'; b = custom.b || '9999-12-31';
     if (!custom.a || !custom.b || a > b) return { a, b, prev: null };
-    const len = daysBetween(a, b) + 1; return { a, b, prev: { a: addDays(a, -len), b: addDays(a, -1), label: 'the ' + len + ' days before' } };
+    const len = daysBetween(a, b) + 1; return { a, b, prev: { a: addDays(a, -len), b: addDays(a, -1), label: tr('the {n} days before', { n: len }) } };
   } else return { a: '0000-01-01', b: '9999-12-31', prev: null };
   let cut = false;
   if (basis === 'booked' && b > t) { b = t; cut = true; }
-  const label = { month: cut ? 'the same days last month' : 'last month', quarter: cut ? 'the same point last quarter' : 'last quarter', year: cut ? 'the same dates last year' : 'last year', y12: 'the 12 months before' }[p];
+  const label = p === 'month' ? tr(cut ? 'the same days last month' : 'last month') : p === 'quarter' ? tr(cut ? 'the same point last quarter' : 'last quarter') : p === 'year' ? tr(cut ? 'the same dates last year' : 'last year') : tr('the 12 months before');
   return { a, b, prev: { a: addMonths(a, -back), b: addMonths(b, -back), label } };
 }
 const basisDate = (b, basis) => (basis === 'travel' ? b.departOn : b.bookedOn) || '';
@@ -134,7 +134,10 @@ function months12(rows, basis, r, t = today()) {
 }
 
 // ---- geography ----
-const AIRPORTS = new Map(AIRPORT_ROWS.trim().split('\n').map(l => { const [c, n, cc, la, lo] = l.split('|'); return [c, { c, n, cc, la: +la, lo: +lo }]; }));
+const AIRPORTS = new Map(AIRPORT_ROWS.trim().split('\n').map(l => { const [c, n, cc, la, lo] = l.split('|'); return [c, { c, n, en: n, cc, la: +la, lo: +lo }]; }));
+// `n` is the name in the chosen language, `en` stays English so both can be searched for.
+const namePlaces = () => { for (const a of AIRPORTS.values()) a.n = LANG === 'he' && PLACES[a.c] || a.en; };
+namePlaces();
 const airport = c => AIRPORTS.get(String(c || '').trim().toUpperCase());
 const RAD = Math.PI / 180;
 function gcKm(a, b) {
