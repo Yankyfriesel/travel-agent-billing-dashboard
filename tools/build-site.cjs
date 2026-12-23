@@ -1,6 +1,6 @@
 // Builds the public demo website into site/: demo.html as index.html, plus the files it loads.
 //   node tools/build-site.cjs
-// The site is served by GitHub Pages from the gh-pages branch, which holds only this output.
+// Upload that folder to any web host.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'site');
 const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 1 23.4 7v12L13 25 2.6 19V7Z' fill='%23c2006b'/%3E%3Ccircle cx='13' cy='13' r='3.6' fill='%238fd0f5'/%3E%3C/svg%3E";

@@ -24,7 +24,7 @@ Saving, downloads and reading a pasted confirmation use the storage and tools of
 
 It repeats the shell of `index.html`, so change both together.
 
-It is also an ordinary website on GitHub Pages, served from the `gh-pages` branch. To update it, run `node tools/build-site.cjs` and commit the contents of `site/` to that branch.
+To put it on an ordinary web host, run `node tools/build-site.cjs` and upload the `site/` folder.
 
 ## Files
 
@@ -40,7 +40,7 @@ It is also an ordinary website on GitHub Pages, served from the `gh-pages` branc
 | `sample.js` | Invented sample bookings |
 | `geo.js`, `icons.js` | Airports, land outline and icons |
 | `tests/` | Money rules, keyboard entry, the demo page and an end-to-end run |
-| `tools/build-site.cjs` | Builds the demo website for the `gh-pages` branch |
+| `tools/build-site.cjs` | Builds the demo as a plain website in `site/` |
 | `tools/make-geo.py` | Rebuilds `geo.js` from the OurAirports download |
 
 Load order matters: the scripts share one scope, in the order `index.html` lists them.
