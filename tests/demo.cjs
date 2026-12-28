@@ -5,6 +5,20 @@ const scripts = h => [...h.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 // Claude is present here, with a store, to prove the page never asks for it.
 const init = () => { window.__asked = []; window.claude = { use: async n => { window.__asked.push(n); return null; } }; };
 const HIDDEN = '[data-a=start],[data-a^=csv],[data-a=pdf],[data-x=paste],.sec.out';
+// The website built from it, added to an iPhone home screen: its icon, its name, and the language it opens in.
+const homeScreen = async () => {
+  require('../tools/build-site.cjs');
+  const site = async (page, init) => { const o = await open({ page: 'site/index.html' + page, init, w: 390 }); return { ...o, lang: () => o.p.evaluate(() => document.documentElement.lang), name: () => o.p.getAttribute('meta[name=apple-mobile-web-app-title]', 'content') }; };
+  let s = await site('');
+  const icon = await (await s.p.request.get(await s.p.evaluate(() => document.querySelector('link[rel=apple-touch-icon]').href))).body();
+  assert.equal(icon.toString('latin1', 1, 4), 'PNG'); assert.deepEqual([icon.readUInt32BE(16), icon.readUInt32BE(20), icon[25]], [180, 180, 2], '180 x 180 with no see-through parts, which an iPhone paints black');
+  assert.equal(await s.name(), 'Travel billing'); await s.p.click('#lang-he'); await s.p.waitForTimeout(100);
+  assert.equal(await s.p.evaluate(() => location.search), '?lang=he'); assert.equal(await s.name(), 'חיובי נסיעות'); await s.b.close();
+  s = await site('?lang=he', () => { navigator.standalone = true; }); assert.equal(await s.lang(), 'he');
+  await s.p.click('#lang-en'); await s.p.waitForTimeout(100); await s.p.goto(s.p.url().split('?')[0] + '?lang=he'); await s.p.waitForTimeout(300);
+  assert.equal(await s.lang(), 'en', 'the icon forgot the choice made after adding it'); assert.deepEqual(s.errs, []); await s.b.close();
+  console.log('demo: home-screen icon, name and language');
+};
 (async () => {
   assert.deepEqual(scripts(read('demo.html')), scripts(read('index.html')));
   const { b, p, errs } = await open({ init, page: 'demo.html' });
@@ -30,4 +44,5 @@ const HIDDEN = '[data-a=start],[data-a^=csv],[data-a=pdf],[data-x=paste],.sec.ou
   assert(!(await p.locator('main').innerText()).includes('Tried by a visitor'), 'a change outlived the visit');
   assert.deepEqual(await p.evaluate(() => window.__asked), []);
   assert.deepEqual(errs, []); console.log('demo: sample only, nothing saved'); await b.close();
+  await homeScreen();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

@@ -48,4 +48,10 @@ function setLang(l) {
   const root = globalThis.document?.documentElement; if (root) { root.lang = LANG; root.dir = LANG === 'he' ? 'rtl' : 'ltr'; }
 }
 // A link that ends in ?lang=he opens in Hebrew. Otherwise the last choice on this device counts.
-try { setLang(new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('tb-ui') || '{}').lang); } catch { /* no storage: English until chosen */ }
+// A home-screen icon always opens the link it was added with, so there the last choice comes first.
+{
+  let link, kept;
+  try { link = new URLSearchParams(location.search).get('lang'); kept = JSON.parse(localStorage.getItem('tb-ui') || '{}').lang; } catch { /* no storage: the link decides */ }
+  const icon = globalThis.navigator?.standalone || globalThis.matchMedia?.('(display-mode: standalone)').matches;
+  setLang(icon ? kept || link : link || kept);
+}

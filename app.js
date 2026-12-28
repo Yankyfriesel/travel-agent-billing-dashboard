@@ -5,7 +5,8 @@
 
   // ---- the words outside #app, written in English in the page itself ----
   const still = [...document.querySelectorAll('[data-t],body [aria-label]')].map(e => 't' in e.dataset ? [e.textContent, w => { e.textContent = w; }] : [e.getAttribute('aria-label'), w => e.setAttribute('aria-label', w)]), title = document.title;
-  const shell = () => { document.title = tr(title); for (const [w, set] of still) set(tr(w)); for (const l of ['en', 'he']) $('lang-' + l).setAttribute('aria-pressed', String(l === LANG)); };
+  const appName = document.querySelector('meta[name=apple-mobile-web-app-title]'); // only on the website: the name under a home-screen icon
+  const shell = () => { document.title = tr(title); appName?.setAttribute('content', tr('Travel billing')); for (const [w, set] of still) set(tr(w)); for (const l of ['en', 'he']) $('lang-' + l).setAttribute('aria-pressed', String(l === LANG)); };
   shell();
 
   // ---- drawing the page ----
@@ -85,7 +86,7 @@
     start: async () => { DB.clients.clear(); DB.bookings.clear(); DB.catalog.clear(); DB.agency = {}; S.mode = 'live'; S.dirty = false; S.draft = null; await save('agency', 'profile', { ...BLANK, started: today() }); go('dashboard'); render(); },
     lang: l => {
       setLang(l); S.ui.lang = LANG; saveUi(); namePlaces(); listKey = '';
-      if (/[?&]lang=/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch { /* the link keeps its language */ }
+      if (document.documentElement.hasAttribute('data-demo') || /[?&]lang=/.test(location.search)) try { history.replaceState(null, '', location.pathname + (LANG === 'he' ? '?lang=he' : '') + location.hash); } catch { /* the link keeps its language */ } // so a home-screen icon or a shared link opens in the language on screen
       if (S.mode === 'demo') { layOutSample(); if (S.draft && !S.dirty && DB.bookings.has(S.draft.id)) loadDraft(DB.bookings.get(S.draft.id)); }
       shell(); render();
       const own = $('lang-' + LANG); (own.offsetParent ? own : $(LANG === 'he' ? 'lang-en' : 'lang-he')).focus(); // phones show only the other language

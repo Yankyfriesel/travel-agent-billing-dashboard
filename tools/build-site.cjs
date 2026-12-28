@@ -8,8 +8,12 @@ const SAY = 'See a travel agency billing system at work: clients, flights, cost 
 let html = fs.readFileSync(path.join(ROOT, 'demo.html'), 'utf8');
 const swap = (a, b) => { if (!a.test(html)) throw Error('demo.html changed: ' + a); html = html.replace(a, b); };
 swap(/<!-- The page to share[^\n]*\n/, '');
-swap(/<meta name="claude:search"[^>]*>/, `<meta name="description" content="${SAY}">\n<meta property="og:title" content="Travel agency billing demo">\n<meta property="og:description" content="${SAY}">\n<link rel="icon" href="${ICON}">`);
-const files = ['app.css', ...[...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1])];
+swap(/<meta name="claude:search"[^>]*>/, `<meta name="description" content="${SAY}">\n<meta property="og:title" content="Travel agency billing demo">\n<meta property="og:description" content="${SAY}">\n<link rel="icon" href="${ICON}">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Travel billing">
+<meta name="apple-mobile-web-app-capable" content="yes">`);
+// The icon, name and full screen a phone uses when someone adds the site to the home screen come from the three lines above.
+const files = ['app.css', 'apple-touch-icon.png', ...[...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1])];
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');

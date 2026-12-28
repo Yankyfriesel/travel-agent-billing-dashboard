@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), PORT = +process.env.PORT || 8123;
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png' };
 const lib = f => fs.readFileSync(path.join(ROOT, 'node_modules', f));
 
 exports.OUT = path.join(__dirname, 'out') + path.sep; // screenshots and PDFs, not committed

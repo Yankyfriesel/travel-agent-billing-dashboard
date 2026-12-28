@@ -25,7 +25,7 @@ Saving, downloads and reading a pasted confirmation use the storage and tools of
 
 It repeats the shell of `index.html`, so change both together.
 
-To put it on an ordinary web host, run `node tools/build-site.cjs` and upload the `site/` folder.
+To put it on an ordinary web host, run `node tools/build-site.cjs` and upload the `site/` folder. Added to an iPhone home screen, that site opens full screen with its own icon. The icon is drawn in `tools/app-icon.svg`; after changing it, run `node tools/make-icon.cjs`.
 
 ## Hebrew
 
@@ -49,6 +49,7 @@ The language is a choice of the person looking, kept on their device. Saved book
 | `geo.js`, `icons.js` | Airports, land outline and icons |
 | `tests/` | Money rules, keyboard entry, the demo page, the Hebrew version and an end-to-end run |
 | `tools/build-site.cjs` | Builds the demo as a plain website in `site/` |
+| `tools/app-icon.svg`, `apple-touch-icon.png` | The home-screen icon, and the copy phones use |
 | `tools/make-geo.py` | Rebuilds `geo.js` from the OurAirports download |
 
 Load order matters: the scripts share one scope, in the order `index.html` lists them.
