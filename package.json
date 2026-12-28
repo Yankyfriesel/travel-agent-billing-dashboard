@@ -4,10 +4,11 @@
   "private": true,
   "description": "Billing system for a travel agency: clients, flights, cost and selling prices, invoices and profit.",
   "scripts": {
-    "test": "node tests/money.cjs && node tests/keyboard.cjs && node tests/flow.cjs"
+    "test": "node tests/money.cjs && node tests/keyboard.cjs && node tests/demo.cjs && node tests/hebrew.cjs && node tests/flow.cjs"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/heebo": "5.3.1",
     "jspdf": "2.5.1",
     "topojson-client": "3.1.0",
     "world-atlas": "2.0.2"

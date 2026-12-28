@@ -1,5 +1,5 @@
 // Sample books, shown only until the agency starts its own. Built in memory around today's
-// date and never saved. The people, hotels and prices are invented; phone numbers are 555.
+// date and never saved. In Hebrew the words come from hebrew.js, by the English ones. The people, hotels and prices are invented; phone numbers are 555.
 function sampleBooks(t = today()) {
   const people = [
     ['Elena Marsh', 'person', 'elena.marsh@example.com', '(555) 014-2210', 'Aisle, vegetarian', 610],
@@ -15,7 +15,7 @@ function sampleBooks(t = today()) {
     ['Marcus Bell', 'person', 'marcus.bell@example.com', '(555) 014-3917', 'Late flights', 400],
     ['Coastline Studio', 'company', 'ops@coastline.example.com', '(555) 014-6008', 'Invoice monthly', null],
   ];
-  const clients = people.map(([name, type, email, phone, prefs, exp], i) => ({ id: 'c' + i, name, type, email, phone, prefs, passportExpiry: exp ? addDays(t, exp) : '', passportCountry: exp ? 'US' : '', createdOn: addDays(t, -600 + i * 9) }));
+  const clients = people.map(([name, type, email, phone, prefs, exp], i) => ({ id: 'c' + i, name: tr(name), type, email, phone, prefs: prefs && tr(prefs), passportExpiry: exp ? addDays(t, exp) : '', passportCountry: exp ? 'US' : '', createdOn: addDays(t, -600 + i * 9) }));
   // client | trip | booked (days ago) | leaves (days from now) | nights | travellers | status | route | airline | flight | cabin | fare cost each | stay | stay cost per night | extras | share paid
   const T = `
 0|Rome and the Amalfi Coast|41|9|10|2|ticketed|JFK-FCO|DL|182|Economy|612|Hotel Santa Lucia|188|ins tr ex plan tix|.5
@@ -95,15 +95,15 @@ function sampleBooks(t = today()) {
         return { al, no: String(n), fr: from.c, to: dest.c, dep: f(dep), arr: f(arr), cls, seat: +pax === 1 ? (11 + i % 20) + 'A' : '' };
       };
       const h = gcKm(A, B) > 5000 ? 17 + i % 5 : 7 + i % 6;
-      items.push({ id: id + 'f', kind: 'flight', desc: `${A.n} to ${B.n}, return`, supplier: AIRLINES.find(a => a.c === al).n, conf: 'QWERTYUPLKJHGFDSAZXCVBNM'.slice(i % 18, i % 18 + 3) + (100 + i * 37 % 900), qty: +pax, cost: +fare, sell: Math.round(+fare * (cls === 'Business' ? 1.07 : 1.06)), segs: [leg(departOn, A, B, +no, h, (i * 5) % 60), leg(returnOn, B, A, +no + 1, 10 + i % 5, (i * 10) % 60)], bags: cls === 'Economy' ? '1 checked bag' : '2 checked bags' });
+      items.push({ id: id + 'f', kind: 'flight', desc: plain(tr('{a} to {b}, return', { a: A.n, b: B.n })), supplier: AIRLINES.find(a => a.c === al).n, conf: 'QWERTYUPLKJHGFDSAZXCVBNM'.slice(i % 18, i % 18 + 3) + (100 + i * 37 % 900), qty: +pax, cost: +fare, sell: Math.round(+fare * (cls === 'Business' ? 1.07 : 1.06)), segs: [leg(departOn, A, B, +no, h, (i * 5) % 60), leg(returnOn, B, A, +no + 1, 10 + i % 5, (i * 10) % 60)], bags: tr(cls === 'Economy' ? '1 checked bag' : '2 checked bags') });
     }
-    if (stay && +rate) { const rooms = Math.ceil(+pax / 2); items.push({ id: id + 'h', kind: +rate > 230 && +nights > 5 && +pax > 1 ? 'resort' : 'hotel', desc: `${nights} nights${rooms > 1 ? ', ' + rooms + ' rooms' : ''}`, supplier: stay, conf: 'H' + (48210 + i * 173), qty: +nights * rooms, cost: +rate, sell: Math.round(+rate / .88) }); }
+    if (stay && +rate) { const rooms = Math.ceil(+pax / 2); items.push({ id: id + 'h', kind: +rate > 230 && +nights > 5 && +pax > 1 ? 'resort' : 'hotel', desc: tr(rooms > 1 ? '{n} nights, {r} rooms' : '{n} nights', { n: +nights, r: rooms }), supplier: stay, conf: 'H' + (48210 + i * 173), qty: +nights * rooms, cost: +rate, sell: Math.round(+rate / .88) }); }
     for (const e of extras.split(' ').filter(Boolean)) {
       const [k, c] = e.split(':'), [kind, desc, supplier, q, cost, sell] = X[k];
-      items.push({ id: id + k, kind, desc, supplier, qty: q === 'pax' ? +pax : q, cost: c ? +c : cost, sell: c ? Math.round(+c * COMM[k] / 10) * 10 : sell });
+      items.push({ id: id + k, kind, desc: tr(desc), supplier, qty: q === 'pax' ? +pax : q, cost: c ? +c : cost, sell: c ? Math.round(+c * COMM[k] / 10) * 10 : sell });
     }
     for (const it of items) { it.paidOut = status !== 'quote' && !!it.cost && (+inn < 0 || (settled && i % 3 !== 1)); it.due = it.paidOut ? '' : addDays(departOn, +inn > 30 ? -30 : -2); it.keep = 'both'; }
-    const b = { id, ref: 'T-' + (1034 - i * 1), clientId: 'c' + ci, title, bookedOn, departOn, returnOn, pax: +pax, status, agent: agents[i % 4], items, payments: [], taxRate: 0, dueOn: addDays(bookedOn, 21) > addDays(departOn, -7) && +inn < 40 ? addDays(departOn, -2) : addDays(bookedOn, 30), notes: '' };
+    const b = { id, ref: 'T-' + (1034 - i * 1), clientId: 'c' + ci, title: tr(title), bookedOn, departOn, returnOn, pax: +pax, status, agent: tr(agents[i % 4]), items, payments: [], taxRate: 0, dueOn: addDays(bookedOn, 21) > addDays(departOn, -7) && +inn < 40 ? addDays(departOn, -2) : addDays(bookedOn, 30), notes: '' };
     const due = money(b).due, amt = r2(Math.round(due * +paid));
     if (amt > 0) b.payments = +paid === 1 && due > 2000 ? [{ id: id + 'p1', on: addDays(bookedOn, 1), amount: Math.round(due * .3), how: 'Card' }, { id: id + 'p2', on: addDays(bookedOn, Math.min(24, +ago)), amount: r2(due - Math.round(due * .3)), how: 'Bank transfer' }] : [{ id: id + 'p1', on: addDays(bookedOn, 1), amount: amt, how: 'Card' }];
     if (status === 'cancelled') b.payments = [{ id: id + 'p1', on: addDays(bookedOn, 1), amount: 100, how: 'Card' }];
@@ -111,5 +111,5 @@ function sampleBooks(t = today()) {
   });
   // Give references and invoice numbers in the order the trips were booked.
   [...bookings].sort((a, b) => a.bookedOn < b.bookedOn ? -1 : 1).forEach((b, i) => { b.ref = 'T-' + (1001 + i); if (b.status !== 'quote') { b.invoiceNo = 1001 + i; b.invoicedOn = b.bookedOn; } });
-  return { clients, bookings, agency: { name: 'Sample agency', currency: 'USD', prefix: 'INV-', terms: 14, taxRate: 0, taxName: 'Tax' } };
+  return { clients, bookings, agency: { name: tr('Sample agency'), currency: 'USD', prefix: 'INV-', terms: 14, taxRate: 0, taxName: 'Tax' } };
 }

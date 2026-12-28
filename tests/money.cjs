@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm');const D=require('path').join(__dirname,'..')+'/';
-const src=['geo','icons','catalog','core','sample'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n');
+const src=['lang','hebrew','geo','icons','catalog','core','sample'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n');
 const assert=require('assert');
 vm.runInThisContext(src+`
 globalThis.X={num,r2,reprice,lineMoney,money,payState,stage,sum,breakdown,periodRange,months12,sampleBooks,gaps,routeOf,addMonths,monthEnd,daysBetween,addDays,inRange,PRODUCTS,ICONS,gcKm,airport,passportFlag,GROUPS,AIRPORTS}`);
